@@ -1,7 +1,10 @@
 <script setup lang="ts">
 useHead({ title: 'Einstellungen' })
 const { data } = await useFetch<Settings>('/api/settings')
+const { data: hr } = await useFetch<{ detected: number | null }>('/api/hr-max')
 const s = ref<Settings>({ ...DEFAULT_SETTINGS, ...data.value })
+// Beim Einschalten gleich den ermittelten Wert zeigen, nicht erst nach dem Speichern.
+watch(() => s.value.hrMaxAuto, (auto) => { if (auto) s.value.hrMax = hr.value?.detected ?? DEFAULT_SETTINGS.hrMax })
 const busy = ref(false)
 const msg = ref<{ bad: boolean, text: string } | null>(null)
 async function save() {
@@ -22,7 +25,7 @@ const bpm = (p: number) => Math.round((s.value.hrMax * p) / 100)
   <h1>Einstellungen</h1>
   <form class="card form" @submit.prevent="save">
     <h2>Puls</h2>
-    <label class="row"><input v-model="s.hrMaxAuto" type="checkbox"> Maximalpuls aus den Läufen ermitteln</label>
+    <label class="row"><input v-model="s.hrMaxAuto" type="checkbox"> Maximalpuls aus den Läufen ermitteln ({{ hr?.detected ? `ermittelt: ${hr.detected}` : 'noch kein Wert' }})</label>
     <label>Maximalpuls <input v-model.number="s.hrMax" type="number" min="120" max="230" :disabled="s.hrMaxAuto" required></label>
     <p class="muted">Wenn du deinen Maximalpuls kennst, trage ihn ein. Der ermittelte Wert ist zu niedrig, solange kein sehr harter Lauf dabei ist.</p>
     <label>Vergleichspuls von (% vom Maximum) <input v-model.number="s.hrBandLow" type="number" min="40" max="95" required></label>

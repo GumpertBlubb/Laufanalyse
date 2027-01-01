@@ -93,12 +93,17 @@ export async function reanalyzeAll() {
   }
 }
 
+/** Maximalpuls aus den Läufen; null, solange kein brauchbarer Pulswert da ist. */
+export function detectedHrMax(): number | null {
+  const peak = Math.max(0, ...listRuns().map(r => r.peakHr ?? 0))
+  return peak > 120 ? Math.round(peak) : null
+}
+
 /** Passt den Maximalpuls an die Läufe an, falls er nicht fest eingetragen ist. */
 export async function updateAutoHrMax(): Promise<boolean> {
   const s = getSettings()
   if (!s.hrMaxAuto) return false
-  const peak = Math.max(0, ...listRuns().map(r => r.peakHr ?? 0))
-  const next = peak > 120 ? Math.round(peak) : DEFAULT_SETTINGS.hrMax
+  const next = detectedHrMax() ?? DEFAULT_SETTINGS.hrMax
   if (next === s.hrMax) return false
   saveSettings({ ...s, hrMax: next })
   await reanalyzeAll()
