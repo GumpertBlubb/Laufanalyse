@@ -3,12 +3,14 @@ services:
   app:
     build: .
     image: laufvergleich
+    # Immer aus dem Code bauen, auch beim Aktualisieren über Portainer
+    pull_policy: build
     restart: unless-stopped
     ports:
-      - "3000:3000" # links den Port ändern, falls 3000 am Raspberry belegt ist
+      - "${APP_PORT:-3000}:3000"
     volumes:
       - laufdaten:/data
-      - ./import:/import:ro
+      - ${IMPORT_DIR:-./import}:/import:ro
     logging:
       options:
         max-size: 5m

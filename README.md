@@ -7,12 +7,31 @@ Nuxt 4 mit eingebautem Server und SQLite. Ein zusätzlicher C#-Server ist nicht 
 
 Voraussetzung: Docker mit Compose, Raspberry Pi OS 64 Bit, zum Bauen am besten 2 GB RAM oder mehr.
 
-1. Diesen Ordner auf den Raspberry kopieren (ohne `node_modules`), zum Beispiel vom PC aus:
-   `scp -r Laufvergleich pi@raspberrypi:~/`
-2. Am Raspberry: `cd ~/Laufvergleich && docker compose up -d --build`
-3. Im Browser `http://raspberrypi:3000` öffnen und unter „Import“ die Läufe hochladen.
+### Mit Portainer
 
-Aktualisieren: geänderte Dateien kopieren und denselben Befehl noch einmal ausführen. Die Läufe bleiben im Volume `laufdaten` erhalten.
+1. „Stacks“ → „Add stack“, Name `laufvergleich`, Methode „Repository“.
+2. Repository URL `https://github.com/GumpertBlubb/Laufanalyse`, Reference `refs/heads/main`, Compose path `docker-compose.yml`.
+3. „Deploy the stack“. Der erste Build dauert einige Minuten.
+
+Aktualisieren: im Stack „Pull and redeploy“.
+
+### Mit der Kommandozeile
+
+    git clone https://github.com/GumpertBlubb/Laufanalyse.git && cd Laufanalyse
+    docker compose up -d --build
+
+Aktualisieren: `git pull && docker compose up -d --build`
+
+### Danach
+
+Im Browser `http://<IP-des-Raspberry>:3000` öffnen und unter „Import“ die Läufe hochladen.
+
+| Variable | Bedeutung | Standard |
+|---|---|---|
+| `APP_PORT` | Port am Raspberry | `3000` |
+| `IMPORT_DIR` | Ordner am Raspberry, der automatisch eingelesen wird. Mit Portainer einen absoluten Pfad angeben, z. B. `/home/pi/laufimport` | `./import` |
+
+Die Läufe bleiben beim Aktualisieren im Volume `laufdaten` erhalten. Das Volume nicht löschen.
 `docker compose down -v` löscht sie.
 
 Die App hat keine Anmeldung. Nur im Heimnetz betreiben und den Port nicht ins Internet freigeben.
