@@ -1,0 +1,8 @@
+node_modules
+.nuxt
+.output
+data
+import/*
+!import/.gitkeep
+demo-fit
+.env

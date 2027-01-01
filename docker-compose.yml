@@ -1,0 +1,18 @@
+name: laufvergleich
+services:
+  app:
+    build: .
+    image: laufvergleich
+    restart: unless-stopped
+    ports:
+      - "3000:3000" # links den Port ändern, falls 3000 am Raspberry belegt ist
+    volumes:
+      - laufdaten:/data
+      - ./import:/import:ro
+    logging:
+      options:
+        max-size: 5m
+        max-file: "2"
+
+volumes:
+  laufdaten:
